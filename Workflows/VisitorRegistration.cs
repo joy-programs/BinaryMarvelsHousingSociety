@@ -31,18 +31,18 @@ public class VisitorRegistration
 
             Visitor v = new Visitor(fname, lname, age, count, purpose, unit);
             string id;
-            if (service.TryRegisterVisitor(v, out id))
-            {
-                Console.WriteLine("\nVisitor registered successfully!");
-                Console.WriteLine("Visitor ID: " + id);
-                Console.WriteLine("Name: " + fname + " " + lname);
-                Console.WriteLine("Group size: " + count);
-                Console.WriteLine("Entry time: " + v.EntryTime);
-            }
-            else
-            {
-                Console.WriteLine("\nRegistration failed. No space available.");
-            }
+            //if (service.TryRegisterVisitor(v, out id))
+            //{
+            //    Console.WriteLine("\nVisitor registered successfully!");
+            //    Console.WriteLine("Visitor ID: " + id);
+            //    Console.WriteLine("Name: " + fname + " " + lname);
+            //    Console.WriteLine("Group size: " + count);
+            //    Console.WriteLine("Entry time: " + v.EntryTime);
+            //}
+            //else
+            //{
+            //    Console.WriteLine("\nRegistration failed. No space available.");
+            //}
         }
  }
 
