@@ -14,9 +14,7 @@ public class VisitorExit
         _visitorService = visitorService;
     }
 
-    // TODO: Show visitors who are currently inside.
-    // TODO: Let the operator choose one record and mark its ExitTime.
-    // TODO: Prevent an already-exited visitor from being exited again.
+    // TODO : Implement the input handler and exceptions
 
     public void ShowVisitorsInside()
     {
@@ -42,6 +40,7 @@ public class VisitorExit
 
     public void UpdateExitRecord()
     {
+        ShowVisitorsInside();
     take_v_num:
         Console.Write("Enter the visitor id : ");
         var inputId = Console.ReadLine();
@@ -50,7 +49,7 @@ public class VisitorExit
             Console.WriteLine("Invalid Input!");
             goto take_v_num;
         }
-        ShowVisitorsInside();
+        
 
         var visitor = _visitorService.GetActiveVisitors()
             .FirstOrDefault(v => v.VisitorId == id);
@@ -63,7 +62,7 @@ public class VisitorExit
     enter_response:
         Console.WriteLine($" Has visitor: {visitor.FirstName} {visitor.LastName} left (y/n) :");
         
-        string? input = Console.ReadLine().Trim().ToLowerInvariant();
+        string? input = Console.ReadLine()?.Trim().ToLowerInvariant();
 
         if (input == "y")
         {
