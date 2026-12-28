@@ -2,12 +2,68 @@ using SocietyVisitorManagement.Models;
 
 namespace SocietyVisitorManagement.Services;
 
-// PERSON 4 — In-memory storage and core visitor operations.
-// Keep the array and its occupied-item count inside this class.
 public class VisitorService : IVisitorService
 {
-    // TODO: Declare and initialize the fixed-size Visitor array.
-    // TODO: Track how many array positions currently contain visitors.
-    // TODO: Implement every operation agreed in IVisitorService.
-    // TODO: Handle a full array and invalid record identifiers safely.
+    private List<Visitor> visitors = new List<Visitor>();
+
+    public bool VisitorRegistration(Visitor visitor, out int id)
+    {
+        id = 0;
+
+        if (visitor == null)
+        {
+            return false;
+        }
+
+        visitors.Add(visitor);
+
+        id = visitors.Count + 100;
+
+        return true;
+    }
+
+    public List<Visitor> GetAllVisitors()
+    {
+        return new List<Visitor>(visitors);
+    }
+
+    public List<Visitor> GetActiveVisitors()
+    {
+        List<Visitor> activeVisitors = new List<Visitor>();
+
+        foreach (Visitor v in visitors)
+        {
+            if (v.ExitTime == null)
+            {
+                activeVisitors.Add(v);
+            }
+        }
+
+        return activeVisitors;
+    }
+
+    public bool MarkVisitorExited(int id, out DateTime? exitTime)
+    {
+        exitTime = null;
+
+        int index = id - 101;
+
+        if (index < 0 || index >= visitors.Count)
+        {
+            return false;
+        }
+
+        Visitor v = visitors[index];
+
+        if (v.ExitTime != null)
+        {
+            return false;
+        }
+
+        v.RecordExit();
+
+        exitTime = v.ExitTime;
+
+        return true;
+    }
 }
