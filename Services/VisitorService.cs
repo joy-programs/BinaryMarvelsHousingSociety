@@ -1,7 +1,5 @@
 using SocietyVisitorManagement.Models;
-
 namespace SocietyVisitorManagement.Services;
-
 public class VisitorService : IVisitorService
 {
     private List<Visitor> visitors = new List<Visitor>();
@@ -16,9 +14,7 @@ public class VisitorService : IVisitorService
         }
 
         visitors.Add(visitor);
-
         id = visitors.Count + 100;
-
         return true;
     }
 
@@ -42,28 +38,21 @@ public class VisitorService : IVisitorService
         return activeVisitors;
     }
 
-    public bool MarkVisitorExited(int id, out DateTime? exitTime)
+   public bool MarkVisitorExited(int id, out DateTime? exitTime)
+        {
+    exitTime = null;
+
+    Visitor visitor = visitors.FirstOrDefault(v => v.Id == id);
+
+    if (visitor == null || visitor.ExitTime != null)
     {
-        exitTime = null;
+        return false;
+    }
 
-        int index = id - 101;
+    visitor.RecordExit();
 
-        if (index < 0 || index >= visitors.Count)
-        {
-            return false;
-        }
+    exitTime = visitor.ExitTime;
 
-        Visitor v = visitors[index];
-
-        if (v.ExitTime != null)
-        {
-            return false;
-        }
-
-        v.RecordExit();
-
-        exitTime = v.ExitTime;
-
-        return true;
+    return true;
     }
 }
