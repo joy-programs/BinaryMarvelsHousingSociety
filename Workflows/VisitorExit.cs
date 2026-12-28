@@ -18,17 +18,13 @@ public class VisitorExit
     // TODO: Let the operator choose one record and mark its ExitTime.
     // TODO: Prevent an already-exited visitor from being exited again.
 
-    // Assumptions taken => List<Visitor> visitors_list; is a list having the objects of Visitor class
-    private List<Visitor> visitor_list = new List<Visitor>();
-
     public void ShowVisitorsInside()
     {
         Console.WriteLine("==========================================================");
         Console.WriteLine("Visitors that are currently inside :");
-        var InVisitors = visitor_list
-            .Where(x => x.OutTime == null)
-            .ToList();
-        if (InVisitors.Count()== 0)
+        var InVisitors = _visitorService.GetActiveVisitors();
+
+        if (InVisitors.Count== 0)
         {
             Console.WriteLine("No visitors currently inside.");
             return;
@@ -39,7 +35,7 @@ public class VisitorExit
 
         foreach (var visitor in InVisitors)
         {
-            Console.WriteLine($"| {visitor.Id, -4} | {visitor.FirstName, -14} | {visitor.InTime, -19} |");
+            Console.WriteLine($"| {visitor.VisitorId, -4} | {visitor.FirstName, -14} | {visitor.EntryTime, -19} |");
         }
         Console.WriteLine("+------+----------------+---------------------+");
     }
@@ -47,37 +43,41 @@ public class VisitorExit
     public void UpdateExitRecord()
     {
     take_v_num:
-        Console.Write("Enter the visitor id number : ");
-        if (!int.TryParse(Console.ReadLine(), out int index))
+        Console.Write("Enter the visitor id : ");
+        var inputId = Console.ReadLine();
+        if (!Guid.TryParse(inputId, out Guid id))
         {
             Console.WriteLine("Invalid Input!");
             goto take_v_num;
         }
-        var visitor = visitor_list.FirstOrDefault(x => x.Id == index);
+        ShowVisitorsInside();
+
+        var visitor = _visitorService.GetActiveVisitors()
+            .FirstOrDefault(v => v.VisitorId == id);
+
         if(visitor == null)
         {
-            Console.WriteLine("No record found!");
+            Console.WriteLine("No active user record found with this ID!");
             return;
         }
-        if (visitor.OutTime != null || !visitor.Status)
-        {
-            Console.WriteLine("Visitor has already exited.");
-            return;
-        }
-
-        Console.WriteLine($"Visitor: {visitor.FirstName} {visitor.LastName}");
-        Console.WriteLine($"Current Status: {(visitor.Status ? "IN" : "OUT")}");
-
     enter_response:
-        Console.WriteLine("Has the visitor left ? (y/n) : ");
-        string? input = Console.ReadLine().ToLower();
+        Console.WriteLine($" Has visitor: {visitor.FirstName} {visitor.LastName} left (y/n) :");
+        
+        string? input = Console.ReadLine().Trim().ToLowerInvariant();
 
         if (input == "y")
         {
-           
-            visitor.Status = false;
-            visitor.OutTime = DateTime.Now;
-            Console.WriteLine("Visitor exit recorded succsessfully!");
+            
+            bool success = _visitorService.MarkVisitorExited(id, out DateTime? exitTime);
+
+            if (success)
+            {
+                Console.WriteLine($"Exit recorded successfully at {exitTime}");
+            }
+            else
+            {
+                Console.WriteLine("Unable to record visitor exit.");
+            }
         }
         else if (input == "n")
         {
@@ -85,7 +85,7 @@ public class VisitorExit
         }
         else
         {
-            Console.WriteLine("Enter a valid response!");
+            Console.WriteLine("Invalid response!");
             goto enter_response;
         }
     }
