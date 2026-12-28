@@ -1,3 +1,4 @@
+
 using SocietyVisitorManagement.Models;
 using SocietyVisitorManagement.Services;
 
@@ -28,13 +29,21 @@ public class VisitorDisplay
             return;
         }
 
-        Console.WriteLine(
-            "| Name          | Unit | Visitors | Entry Time | Exit Time |");
+        // Calculate dynamic name column width
+        int nameWidth = Math.Max(
+            13,
+            visitors.Max(v => v.GetFullName().Length)
+        );
 
+        // Table heading
+        Console.WriteLine(
+            $"| {"Name",-nameWidth} | Unit | Visitors | Entry Time | Exit Time |");
+
+        // Display visitor records
         foreach (var visitor in visitors)
         {
             Console.WriteLine(
-                $"| {visitor.GetFullName(),-13} | " +
+                $"| {visitor.GetFullName(),-nameWidth} | " +
                 $"{visitor.UnitNumber,-4} | " +
                 $"{visitor.NumberOfVisitors,-8} | " +
                 $"{visitor.EntryTime,-10} | " +
@@ -42,27 +51,18 @@ public class VisitorDisplay
         }
     }
 
-    // Display visitor summary
-    public void ShowVisitorSummary()
-    {
-        List<Visitor> visitors = _visitorService.GetAllVisitors();
-
-        // Groups currently inside
-        int groupsInside = visitors.Count(
-            v => v.ExitTime == null);
-
-        // Total people currently inside
-        int peopleInside = visitors
-            .Where(v => v.ExitTime == null)
-            .Sum(v => v.NumberOfVisitors);
-
         Console.WriteLine("==================================================");
         Console.WriteLine("             VISITOR SUMMARY");
         Console.WriteLine("==================================================");
 
         Console.WriteLine($"Total visitor groups: {visitors.Count}");
+
         Console.WriteLine($"Groups currently inside: {groupsInside}");
+
         Console.WriteLine($"People currently inside: {peopleInside}");
+
+        Console.WriteLine("==================================================");
     }
 }
+
 
