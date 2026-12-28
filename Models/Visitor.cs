@@ -11,41 +11,45 @@
 //}
 
 
+
+using System;
+using System.Threading;
+
 namespace SocietyVisitorManagement.Models;
 
-
-
-// Represents one visiting group.
 public class Visitor
 {
-   
-    
-    // Visitor information
+    // Generates sequential, thread-safe IDs
+    private static int _nextVisitorId = 0;
 
+    // Unique visitor identification
+    public int VisitorId { get; private set; }
+
+    // Personal information
     public string FirstName { get; private set; }
 
     public string LastName { get; private set; }
 
     public int Age { get; private set; }
 
+    // Visit information
     public int NumberOfVisitors { get; private set; }
 
     public string Purpose { get; private set; }
 
     public int UnitNumber { get; private set; }
 
-
-    
     // Entry and exit information
-
     public DateTime EntryTime { get; private set; }
 
     public DateTime? ExitTime { get; private set; }
 
+    // Computed properties
+    public bool IsInside => ExitTime == null;
 
-    
+    public string FullName => $"{FirstName} {LastName}";
+
     // Constructor
-
     public Visitor(
         string firstName,
         string lastName,
@@ -54,24 +58,41 @@ public class Visitor
         string purpose,
         int unitNumber)
     {
+        // Validate first name
         if (string.IsNullOrWhiteSpace(firstName))
-            throw new ArgumentException("First name cannot be empty.");
+            throw new ArgumentException(
+                "First name cannot be empty.");
 
+        // Validate last name
         if (string.IsNullOrWhiteSpace(lastName))
-            throw new ArgumentException("Last name cannot be empty.");
+            throw new ArgumentException(
+                "Last name cannot be empty.");
 
+        // Validate age
         if (age <= 0 || age > 120)
-            throw new ArgumentException("Invalid age.");
+            throw new ArgumentException(
+                "Age must be between 1 and 120.");
 
+        // Validate visitor count
         if (numberOfVisitors <= 0)
-            throw new ArgumentException("Visitor count must be positive.");
+            throw new ArgumentException(
+                "Number of visitors must be positive.");
 
+        // Validate purpose
         if (string.IsNullOrWhiteSpace(purpose))
-            throw new ArgumentException("Purpose cannot be empty.");
+            throw new ArgumentException(
+                "Purpose cannot be empty.");
 
+        // Validate unit number
         if (unitNumber <= 0)
-            throw new ArgumentException("Invalid unit number.");
+            throw new ArgumentException(
+                "Unit number must be positive.");
 
+        // Generate unique sequential visitor ID
+        VisitorId = Interlocked.Increment(
+            ref _nextVisitorId);
+
+        // Initialize properties
         FirstName = firstName.Trim();
 
         LastName = lastName.Trim();
@@ -89,22 +110,16 @@ public class Visitor
         ExitTime = null;
     }
 
-
-    
-    // Returns visitor's full name
-
+    // Get full name
     public string GetFullName()
     {
-        return $"{FirstName} {LastName}";
+        return FullName;
     }
 
-
-    
-    // Records visitor exit
-
+    // Record visitor exit
     public void RecordExit()
     {
-        if (ExitTime.HasValue)
+        if (!IsInside)
         {
             throw new InvalidOperationException(
                 "Visitor has already exited.");
@@ -113,8 +128,7 @@ public class Visitor
         ExitTime = DateTime.Now;
     }
 
-    // Calculates visit duration
-
+    // Calculate visit duration
     public TimeSpan GetVisitDuration()
     {
         DateTime endTime = ExitTime ?? DateTime.Now;
@@ -122,3 +136,4 @@ public class Visitor
         return endTime - EntryTime;
     }
 }
+
